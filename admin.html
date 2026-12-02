@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Quản trị & Thống kê khảo sát Thạc sĩ Quản trị văn phòng - APAG</title>
+  <meta name="description" content="Trang quản trị và thống kê số liệu khảo sát nhu cầu đào tạo trình độ Thạc sĩ ngành Quản trị văn phòng.">
+
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- CDN Libraries -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="admin-page">
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand-wrap">
+        <img src="logo.png" alt="Logo Học viện Hành chính và Quản trị công" class="school-logo" onerror="this.style.display='none'">
+        <div class="brand-text">
+          <h1>HỌC VIỆN HÀNH CHÍNH VÀ QUẢN TRỊ CÔNG</h1>
+          <p>QUẢN TRỊ KHẢO SÁT THẠC SĨ QUẢN TRỊ VĂN PHÒNG</p>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="index.html" class="nav-btn">
+          <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+          <span>Về trang phiếu khảo sát</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Login Form -->
+    <div class="login-container" id="adminLoginBox">
+      <div class="section-card" style="text-align: center;">
+        <div style="width: 56px; height: 56px; background: var(--primary-red-light); color: var(--primary-red); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+          <i data-lucide="lock" style="width: 26px; height: 26px;"></i>
+        </div>
+        <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--primary-blue); margin-bottom: 6px;">Đăng nhập quản trị viên</h2>
+        <p style="font-size: 0.85rem; color: var(--slate-500); margin-bottom: 22px;">
+          Nhập thông tin tài khoản để xem thống kê và xuất dữ liệu khảo sát
+        </p>
+
+        <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" style="text-align: left;">
+          <div class="form-group">
+            <label class="form-label" for="adminUsername">Tài khoản:</label>
+            <input type="text" id="adminUsername" class="form-control" placeholder="Mặc định: admin" required autocomplete="username">
+          </div>
+          <div class="form-group" style="margin-bottom: 18px;">
+            <label class="form-label" for="adminPassword">Mật khẩu:</label>
+            <input type="password" id="adminPassword" class="form-control" placeholder="Mặc định: apagqtvp2026" required autocomplete="current-password">
+          </div>
+          <div id="loginErrorMsg" style="color: var(--primary-red); font-size: 0.84rem; font-weight: 600; margin-bottom: 14px; display: none;"></div>
+          <button type="submit" class="btn-submit" style="width: 100%;">
+            <i data-lucide="log-in" style="width: 18px; height: 18px;"></i>
+            <span>Đăng nhập hệ thống</span>
+          </button>
+
+          <div style="margin-top: 18px; text-align: center;">
+            <a href="index.html" style="font-size: 0.85rem; color: var(--primary-blue); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+              <i data-lucide="arrow-left" style="width: 15px; height: 15px;"></i>
+              <span>Quay lại trang phiếu khảo sát</span>
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" style="display: none;">
+
+      <!-- Top Actions Bar -->
+      <div class="admin-controls">
+        <div>
+          <h2 class="admin-heading">Báo cáo thống kê nhu cầu đào tạo</h2>
+          <p class="admin-subtitle">
+            Chương trình trình độ Thạc sĩ ngành Quản trị văn phòng &bull;
+            <span id="dataSourceBadge" class="badge-pill">Đang tải...</span>
+          </p>
+        </div>
+        <div class="admin-actions">
+          <a href="index.html" class="btn-action">
+            <i data-lucide="file-text" style="width: 15px; height: 15px;"></i>
+            <span>Mở phiếu</span>
+          </a>
+          <button type="button" class="btn-action" onclick="openQrModal()">
+            <i data-lucide="qr-code" style="width: 15px; height: 15px;"></i>
+            <span>Tạo mã QR</span>
+          </button>
+          <button type="button" class="btn-action" onclick="openSettingsModal()">
+            <i data-lucide="settings" style="width: 15px; height: 15px;"></i>
+            <span>Kết nối Google Sheet</span>
+          </button>
+          <button type="button" class="btn-action btn-refresh" onclick="fetchAdminData(true)">
+            <i data-lucide="refresh-cw" style="width: 15px; height: 15px;"></i>
+            <span>Làm mới</span>
+          </button>
+          <button type="button" class="btn-action btn-excel" onclick="exportToExcel()">
+            <i data-lucide="file-spreadsheet" style="width: 15px; height: 15px;"></i>
+            <span>Xuất Excel</span>
+          </button>
+          <button type="button" class="btn-action btn-logout" onclick="handleAdminLogout()">
+            <i data-lucide="log-out" style="width: 15px; height: 15px;"></i>
+            <span>Đăng xuất</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Notice / Sample Helper (only shown when 0 records) -->
+      <div class="section-card" id="emptyDataNotice" style="display: none; padding: 20px 24px; background: #fffbeb; border-color: #fde68a;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <i data-lucide="info" style="width: 22px; height: 22px; color: #d97706; flex-shrink: 0; margin-top: 2px;"></i>
+            <div>
+              <strong style="color: #92400e; font-size: 0.95rem;">Chưa có dữ liệu khảo sát nào được ghi nhận</strong>
+              <p style="font-size: 0.84rem; color: #78350f; margin-top: 3px;">
+                Hãy điền thử 1 phiếu ở trang <a href="index.html" style="color: var(--primary-blue); font-weight: 700;">Phiếu khảo sát</a>, kết nối Google Sheets, hoặc nạp nhanh dữ liệu mẫu để xem thử biểu đồ &amp; báo cáo Excel.
+              </p>
+            </div>
+          </div>
+          <button type="button" class="btn-action" onclick="seedDemoData()" style="border-color: #f59e0b; color: #92400e;">
+            <i data-lucide="sparkles" style="width: 15px; height: 15px;"></i>
+            <span>Nạp 5 phiếu mẫu thử</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Multidimensional Filter Bar -->
+      <div class="section-card" style="padding: 20px 22px; margin-bottom: 22px;">
+        <div style="font-size: 0.95rem; font-weight: 800; color: var(--primary-blue); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i data-lucide="filter" style="width: 18px; height: 18px;"></i>
+            <span>Bộ lọc dữ liệu đa chiều</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn-action" onclick="resetAllFilters()" style="padding: 5px 12px; font-size: 0.78rem;">
+              <i data-lucide="rotate-ccw" style="width: 14px; height: 14px;"></i>
+              <span>Xóa bộ lọc</span>
+            </button>
+            <button type="button" class="btn-action" onclick="clearLocalData()" style="padding: 5px 12px; font-size: 0.78rem; color: var(--primary-red);">
+              <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+              <span>Xóa dữ liệu lưu cục bộ</span>
+            </button>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--slate-600); margin-bottom: 4px; display: block;">Lĩnh vực công tác:</label>
+            <select id="filterWorkField" class="form-control" style="min-height: 42px; padding: 8px 12px;" onchange="applyFilters()">
+              <option value="">-- Tất cả lĩnh vực --</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--slate-600); margin-bottom: 4px; display: block;">Trình độ chuyên môn:</label>
+            <select id="filterEducation" class="form-control" style="min-height: 42px; padding: 8px 12px;" onchange="applyFilters()">
+              <option value="">-- Tất cả trình độ --</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--slate-600); margin-bottom: 4px; display: block;">Nhu cầu học (Câu 3):</label>
+            <select id="filterNeed" class="form-control" style="min-height: 42px; padding: 8px 12px;" onchange="applyFilters()">
+              <option value="">-- Tất cả mức nhu cầu --</option>
+              <option value="Có nhu cầu ngay">Có nhu cầu ngay</option>
+              <option value="Có nhu cầu trong tương lai">Có nhu cầu trong tương lai</option>
+              <option value="Không có nhu cầu">Không có nhu cầu</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--slate-600); margin-bottom: 4px; display: block;">Tìm kiếm từ khóa:</label>
+            <input type="text" id="filterKeyword" class="form-control" style="min-height: 42px; padding: 8px 12px;" placeholder="Tên, cơ quan, mã phiếu..." oninput="applyFilters()">
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Overview Grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon blue">
+            <i data-lucide="users" style="width: 24px; height: 24px;"></i>
+          </div>
+          <div class="kpi-info">
+            <h3 id="kpiTotal">0</h3>
+            <p>Tổng số phiếu khảo sát</p>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon green">
+            <i data-lucide="graduation-cap" style="width: 24px; height: 24px;"></i>
+          </div>
+          <div class="kpi-info">
+            <h3 id="kpiHasNeed">0 (0%)</h3>
+            <p>Có nhu cầu học (Ngay &amp; Tương lai)</p>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon red">
+            <i data-lucide="user-plus" style="width: 24px; height: 24px;"></i>
+          </div>
+          <div class="kpi-info">
+            <h3 id="kpiWillEnroll">0 (0%)</h3>
+            <p>Sẽ đăng ký học tại APAG (Câu 5)</p>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon amber">
+            <i data-lucide="building-2" style="width: 24px; height: 24px;"></i>
+          </div>
+          <div class="kpi-info">
+            <h3 id="kpiOrgs">0</h3>
+            <p>Số cơ quan / tổ chức tham gia</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Table -->
+      <div class="section-card" style="padding: 24px; margin-bottom: 24px;">
+        <div style="font-size: 1rem; font-weight: 800; color: var(--primary-blue); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i data-lucide="bar-chart-2" style="width: 20px; height: 20px; color: var(--primary-red);"></i>
+            <span>Bảng tổng hợp kết quả khảo sát (Câu 1 – Câu 7)</span>
+          </div>
+          <span class="badge-pill">Phục vụ báo cáo mở ngành Thạc sĩ QTVP</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 75px;">Câu hỏi</th>
+                <th>Nội dung / Phương án trả lời</th>
+                <th style="width: 110px; text-align: center;">Số lượng</th>
+                <th style="width: 110px; text-align: center;">Tỷ lệ (%)</th>
+              </tr>
+            </thead>
+            <tbody id="summaryStatsBody">
+              <tr>
+                <td colspan="4" style="text-align: center; padding: 20px; color: var(--slate-400);">Đang tính toán thống kê...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Analytics Charts -->
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-title">
+            <i data-lucide="pie-chart" style="width: 18px; height: 18px; color: var(--primary-red);"></i>
+            <span>Nhu cầu học Thạc sĩ QTVP (Câu 3)</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartNeed"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">
+            <i data-lucide="bar-chart-3" style="width: 18px; height: 18px; color: var(--primary-blue);"></i>
+            <span>Mức độ quan tâm &amp; Lựa chọn APAG (Câu 5 &amp; Câu 6)</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartInterest"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">
+            <i data-lucide="target" style="width: 18px; height: 18px; color: var(--success);"></i>
+            <span>Lý do chọn học Thạc sĩ QTVP (Câu 4 - Chọn nhiều)</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartReasons"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">
+            <i data-lucide="briefcase" style="width: 18px; height: 18px; color: var(--accent-gold);"></i>
+            <span>Vị trí việc làm cần trình độ Thạc sĩ QTVP (Câu 7)</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartJobPositions"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Raw Data Table -->
+      <div class="table-container">
+        <div class="table-header-bar">
+          <div class="table-title">
+            <i data-lucide="table" style="width: 18px; height: 18px; color: var(--primary-blue);"></i>
+            <span>Danh sách phiếu khảo sát chi tiết (<span id="tableRecordCount">0</span> phiếu)</span>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 44px; text-align: center;">STT</th>
+                <th>Thời gian</th>
+                <th>Mã phiếu</th>
+                <th>Họ và tên</th>
+                <th>NS</th>
+                <th>Trình độ</th>
+                <th>Lĩnh vực công tác</th>
+                <th>Cơ quan / Tổ chức</th>
+                <th>Nhu cầu học (C3)</th>
+                <th>Chọn APAG (C6)</th>
+                <th style="text-align: center;">Chi tiết</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody">
+              <tr>
+                <td colspan="11" style="text-align: center; padding: 30px; color: var(--slate-400);">Đang tải dữ liệu...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal-card review-modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--slate-200);">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--primary-blue);">Chi tiết phiếu khảo sát</h3>
+        <button type="button" onclick="closeDetailModal()" style="background: none; border: none; cursor: pointer; color: var(--slate-400);">
+          <i data-lucide="x" style="width: 22px; height: 22px;"></i>
+        </button>
+      </div>
+      <div id="detailModalContent"></div>
+    </div>
+  </div>
+
+  <!-- QR Modal -->
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeQrModal()">
+    <div class="modal-card" style="max-width: 500px;">
+      <div style="position: relative; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--slate-200);">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--primary-blue);">Mã QR phiếu khảo sát trực tuyến</h3>
+        <button type="button" onclick="closeQrModal()" style="position: absolute; right: 0; top: 0; background: none; border: none; cursor: pointer; color: var(--slate-400);">
+          <i data-lucide="x" style="width: 22px; height: 22px;"></i>
+        </button>
+      </div>
+
+      <div style="background: #ffffff; padding: 14px; border-radius: 16px; border: 2px solid var(--slate-200); display: inline-block; margin-bottom: 14px;">
+        <img id="qrImageDisplay" alt="Mã QR khảo sát" style="width: 190px; height: 190px; display: block;">
+      </div>
+
+      <div style="background: var(--slate-50); border: 1.5px solid var(--slate-200); border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+        <span style="font-size: 0.8rem; color: var(--primary-blue); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="surveyUrlText"></span>
+        <button type="button" class="btn-action" onclick="copySurveyLink()" style="padding: 5px 10px; font-size: 0.76rem; flex-shrink: 0;">
+          <i data-lucide="copy" style="width: 13px; height: 13px;"></i>
+          <span id="copyBtnText">Sao chép</span>
+        </button>
+      </div>
+
+      <p style="font-size: 0.8rem; color: var(--slate-600); margin-bottom: 16px;">
+        Quét mã QR bằng Camera hoặc Zalo trên điện thoại để mở trực tiếp phiếu khảo sát.
+      </p>
+      <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <button type="button" class="btn-action btn-excel" onclick="downloadQrImage()">
+          <i data-lucide="download" style="width: 15px; height: 15px;"></i>
+          <span>Tải ảnh QR (.png)</span>
+        </button>
+        <button type="button" class="btn-action" onclick="closeQrModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Apps Script Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true">
+    <div class="modal-card review-modal-card" style="max-width: 620px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--slate-200);">
+        <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--primary-blue);">Cấu hình lưu dữ liệu Google Sheets</h3>
+        <button type="button" onclick="closeSettingsModal()" style="background: none; border: none; cursor: pointer; color: var(--slate-400);">
+          <i data-lucide="x" style="width: 22px; height: 22px;"></i>
+        </button>
+      </div>
+
+      <p style="font-size: 0.85rem; color: var(--slate-600); margin-bottom: 14px; line-height: 1.55;">
+        Để đồng bộ dữ liệu trực tuyến từ nhiều người dùng vào <strong>Google Sheets</strong>, hãy triển khai mã nguồn trong file <code>google-apps-script.gs</code> thành Web App trên Google Apps Script và dán URL vào ô dưới đây (hoặc gán trực tiếp vào <code>config.js</code> trước khi deploy lên Vercel).
+      </p>
+
+      <div class="form-group" style="padding: 0; margin-bottom: 16px;">
+        <label class="form-label" for="scriptUrlInput">URL Google Apps Script Web App (/exec):</label>
+        <input type="url" id="scriptUrlInput" class="form-control" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="clearScriptUrl()">Ngắt kết nối (Dùng Local)</button>
+        <button type="button" class="btn-submit" onclick="saveScriptUrl()" style="min-width: 160px; min-height: 44px; padding: 10px 20px;">
+          <span>Lưu &amp; Tải dữ liệu</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand-box">
+          <div class="footer-logo-card">
+            <img src="logo.png" alt="APAG Logo" onerror="this.style.display='none'">
+          </div>
+          <div class="footer-brand-text">
+            <h3>HỌC VIỆN HÀNH CHÍNH VÀ QUẢN TRỊ CÔNG</h3>
+            <div class="footer-slogan">KIẾN TẠO TRI THỨC – ĐỔI MỚI SÁNG TẠO – TRÁCH NHIỆM QUỐC GIA</div>
+          </div>
+        </div>
+        <p class="footer-desc">
+          Hệ thống thu thập, tổng hợp và phân tích số liệu khảo sát nhu cầu nguồn nhân lực trình độ Thạc sĩ ngành Quản trị văn phòng.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>LIÊN KẾT NHANH</h4>
+        <div class="footer-info-item">
+          <i data-lucide="file-text"></i>
+          <span><a href="index.html">Trang phiếu khảo sát trực tuyến</a></span>
+        </div>
+        <div class="footer-info-item">
+          <i data-lucide="globe"></i>
+          <span>Website Học viện: <a href="https://apag.edu.vn" target="_blank" rel="noopener">apag.edu.vn</a></span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Học viện Hành chính và Quản trị công.
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script>
+    let adminRawData = [];
+    let currentFilteredData = [];
+    let chartNeedInstance = null;
+    let chartInterestInstance = null;
+    let chartReasonsInstance = null;
+    let chartJobPositionsInstance = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      if (sessionStorage.getItem("qtvpAdminAuth") === "true") {
+        showAdminDashboard();
+      }
+    });
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("adminUsername").value.trim();
+      const p = document.getElementById("adminPassword").value.trim();
+      const errEl = document.getElementById("loginErrorMsg");
+
+      if (u === APP_CONFIG.ADMIN_USER && p === APP_CONFIG.ADMIN_PASS) {
+        errEl.style.display = "none";
+        sessionStorage.setItem("qtvpAdminAuth", "true");
+        sessionStorage.setItem("qtvpAdminUser", u);
+        sessionStorage.setItem("qtvpAdminPass", p);
+        showAdminDashboard();
+      } else {
+        errEl.style.display = "block";
+        errEl.innerText = "Tài khoản hoặc mật khẩu không chính xác! (Mặc định: admin / apagqtvp2026)";
+      }
+    }
+
+    function handleAdminLogout() {
+      sessionStorage.removeItem("qtvpAdminAuth");
+      sessionStorage.removeItem("qtvpAdminUser");
+      sessionStorage.removeItem("qtvpAdminPass");
+      document.getElementById("adminDashboard").style.display = "none";
+      document.getElementById("adminLoginBox").style.display = "block";
+      document.getElementById("adminLoginForm").reset();
+    }
+
+    function showAdminDashboard() {
+      document.getElementById("adminLoginBox").style.display = "none";
+      document.getElementById("adminDashboard").style.display = "block";
+      lucide.createIcons();
+      fetchAdminData();
+    }
+
+    function getLocalResponses() {
+      try {
+        return JSON.parse(localStorage.getItem(APP_CONFIG.STORAGE_KEY_RESPONSES) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function fetchAdminData(forceRefresh = false) {
+      const scriptUrl = getEffectiveAppsScriptUrl();
+      const badge = document.getElementById("dataSourceBadge");
+      const tbody = document.getElementById("adminTableBody");
+
+      if (tbody && (tbody.children.length === 0 || forceRefresh)) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:30px;"><i data-lucide="loader-2" class="spin"></i> Đang tải dữ liệu khảo sát...</td></tr>`;
+        lucide.createIcons();
+      }
+
+      if (scriptUrl) {
+        try {
+          const u = sessionStorage.getItem("qtvpAdminUser") || APP_CONFIG.ADMIN_USER;
+          const p = sessionStorage.getItem("qtvpAdminPass") || APP_CONFIG.ADMIN_PASS;
+          const res = await fetch(`${scriptUrl}?action=getData&user=${encodeURIComponent(u)}&pass=${encodeURIComponent(p)}`);
+          const json = await res.json();
+          if (json.status === "success" && Array.isArray(json.data)) {
+            adminRawData = json.data;
+            badge.innerText = "Nguồn: Google Sheets (Trực tuyến)";
+            badge.style.background = "#ecfdf5";
+            badge.style.color = "#047857";
+            finalizeDataLoad();
+            return;
+          }
+        } catch (err) {
+          console.warn("Google Sheets fetch failed, falling back to LocalStorage:", err);
+          showToast("Không kết nối được Google Sheets, đang hiển thị dữ liệu cục bộ.", "warning");
+        }
+      }
+
+      adminRawData = getLocalResponses();
+      badge.innerText = "Nguồn: Bộ nhớ trình duyệt (LocalStorage)";
+      badge.style.background = "var(--primary-blue-light)";
+      badge.style.color = "var(--primary-blue)";
+      finalizeDataLoad();
+    }
+
+    function finalizeDataLoad() {
+      document.getElementById("emptyDataNotice").style.display = adminRawData.length === 0 ? "block" : "none";
+      populateFilterDropdowns(adminRawData);
+      applyFilters();
+      lucide.createIcons();
+    }
+
+    function seedDemoData() {
+      const now = new Date();
+      const samples = [
+        {
+          "Thời gian": new Date(now.getTime() - 86400000 * 2).toISOString(),
+          "Mã phiếu": "KS-QTVP-DEMO-1001",
+          "Họ và tên": "Nguyễn Minh Tuấn",
+          "Năm sinh": "1994",
+          "Địa chỉ": "TP. Huế",
+          "Trình độ chuyên môn": "Đại học",
+          "Chuyên ngành đào tạo": "Quản trị văn phòng",
+          "Lĩnh vực công tác": "Hành chính nhà nước",
+          "Chức vụ công tác": "Chuyên viên Văn phòng",
+          "Cơ quan/Tổ chức": "Văn phòng UBND thành phố",
+          "Q1": "Có liên quan",
+          "Q2": "Rất cần thiết",
+          "Q3": "Có nhu cầu ngay",
+          "Q4": "Nâng cao năng lực bản thân; Đáp ứng yêu cầu công việc",
+          "Q5": "Sẽ đăng ký học",
+          "Q6": "Có",
+          "Q7": "Hành chính - Tổng hợp; Hành chính"
+        },
+        {
+          "Thời gian": new Date(now.getTime() - 86400000 * 1.5).toISOString(),
+          "Mã phiếu": "KS-QTVP-DEMO-1002",
+          "Họ và tên": "Trần Thị Thu Hà",
+          "Năm sinh": "1998",
+          "Địa chỉ": "Đà Nẵng",
+          "Trình độ chuyên môn": "Đại học",
+          "Chuyên ngành đào tạo": "Quản lý nhà nước",
+          "Lĩnh vực công tác": "Đơn vị sự nghiệp công lập",
+          "Chức vụ công tác": "Nhân viên Hành chính tổng hợp",
+          "Cơ quan/Tổ chức": "Trường Đại học Kinh tế",
+          "Q1": "Có liên quan",
+          "Q2": "Rất cần thiết",
+          "Q3": "Có nhu cầu trong tương lai",
+          "Q4": "Nâng cao năng lực bản thân; Đổi công việc",
+          "Q5": "Sẽ đăng ký học",
+          "Q6": "Có",
+          "Q7": "Hành chính - Tổng hợp; Tổng hợp - Truyền thông"
+        },
+        {
+          "Thời gian": new Date(now.getTime() - 86400000).toISOString(),
+          "Mã phiếu": "KS-QTVP-DEMO-1003",
+          "Họ và tên": "Lê Hoàng Nam",
+          "Năm sinh": "1989",
+          "Địa chỉ": "Quảng Trị",
+          "Trình độ chuyên môn": "Đại học",
+          "Chuyên ngành đào tạo": "Lưu trữ học",
+          "Lĩnh vực công tác": "Hành chính nhà nước",
+          "Chức vụ công tác": "Phó Chánh Văn phòng",
+          "Cơ quan/Tổ chức": "Sở Nội vụ",
+          "Q1": "Có liên quan",
+          "Q2": "Rất cần thiết",
+          "Q3": "Có nhu cầu ngay",
+          "Q4": "Đáp ứng yêu cầu công việc",
+          "Q5": "Giới thiệu cho người thân hoặc các cơ quan, tổ chức, doanh nghiệp cử nhân sự tham gia học tập",
+          "Q6": "Có",
+          "Q7": "Hành chính - Tổng hợp; Hành chính"
+        },
+        {
+          "Thời gian": new Date(now.getTime() - 43200000).toISOString(),
+          "Mã phiếu": "KS-QTVP-DEMO-1004",
+          "Họ và tên": "Phạm Ngọc Lan",
+          "Năm sinh": "2002",
+          "Địa chỉ": "Hà Nội",
+          "Trình độ chuyên môn": "Sinh viên đang theo học",
+          "Chuyên ngành đào tạo": "Quản trị văn phòng",
+          "Lĩnh vực công tác": "Đang học tập / Sinh viên",
+          "Chức vụ công tác": "Sinh viên năm cuối",
+          "Cơ quan/Tổ chức": "Học viện Hành chính và Quản trị công",
+          "Q1": "Có liên quan",
+          "Q2": "Rất cần thiết",
+          "Q3": "Có nhu cầu trong tương lai",
+          "Q4": "Nâng cao năng lực bản thân",
+          "Q5": "Sẽ đăng ký học",
+          "Q6": "Có",
+          "Q7": "Hành chính - Tổng hợp; Tổng hợp - Truyền thông; Hành chính"
+        },
+        {
+          "Thời gian": new Date(now.getTime() - 3600000).toISOString(),
+          "Mã phiếu": "KS-QTVP-DEMO-1005",
+          "Họ và tên": "Võ Đức Anh",
+          "Năm sinh": "1992",
+          "Địa chỉ": "TP. Hồ Chí Minh",
+          "Trình độ chuyên môn": "Đại học",
+          "Chuyên ngành đào tạo": "Quản trị kinh doanh",
+          "Lĩnh vực công tác": "Doanh nghiệp",
+          "Chức vụ công tác": "Trưởng phòng Hành chính - Nhân sự",
+          "Cơ quan/Tổ chức": "Công ty CP Thương mại Miền Trung",
+          "Q1": "Ít liên quan",
+          "Q2": "Ít cần thiết",
+          "Q3": "Không có nhu cầu",
+          "Q4": "Đáp ứng yêu cầu công việc; Mục khác: Mở rộng mạng lưới quan hệ",
+          "Q5": "Không quan tâm",
+          "Q6": "Sẽ tìm hiểu thêm",
+          "Q7": "Hành chính - Tổng hợp; Vị trí khác: Thư ký tổng hợp"
+        }
+      ];
+
+      localStorage.setItem(APP_CONFIG.STORAGE_KEY_RESPONSES, JSON.stringify(samples));
+      showToast("Đã nạp 5 phiếu mẫu thử thành công!", "success");
+      fetchAdminData();
+    }
+
+    function clearLocalData() {
+      if (!confirm("Bạn có chắc chắn muốn xóa toàn bộ dữ liệu khảo sát lưu tạm trên trình duyệt này?")) return;
+      localStorage.removeItem(APP_CONFIG.STORAGE_KEY_RESPONSES);
+      localStorage.removeItem(APP_CONFIG.STORAGE_KEY_HASHES);
+      showToast("Đã xóa dữ liệu cục bộ.", "info");
+      fetchAdminData();
+    }
+
+    function populateFilterDropdowns(data) {
+      const fieldsSet = new Set(data.map(d => d["Lĩnh vực công tác"]).filter(Boolean));
+      const eduSet = new Set(data.map(d => d["Trình độ chuyên môn"]).filter(Boolean));
+
+      const wfEl = document.getElementById("filterWorkField");
+      if (wfEl) {
+        wfEl.innerHTML = `<option value="">-- Tất cả lĩnh vực (${fieldsSet.size}) --</option>` +
+          Array.from(fieldsSet).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+      }
+
+      const eduEl = document.getElementById("filterEducation");
+      if (eduEl) {
+        eduEl.innerHTML = `<option value="">-- Tất cả trình độ (${eduSet.size}) --</option>` +
+          Array.from(eduSet).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+      }
+    }
+
+    function applyFilters() {
+      const workField = document.getElementById("filterWorkField")?.value || "";
+      const edu = document.getElementById("filterEducation")?.value || "";
+      const need = document.getElementById("filterNeed")?.value || "";
+      const keyword = (document.getElementById("filterKeyword")?.value || "").toLowerCase().trim();
+
+      currentFilteredData = adminRawData.filter(row => {
+        const mField = !workField || row["Lĩnh vực công tác"] === workField;
+        const mEdu = !edu || row["Trình độ chuyên môn"] === edu;
+        const mNeed = !need || row["Q3"] === need;
+        const mKey = !keyword || [
+          row["Họ và tên"], row["Mã phiếu"], row["Cơ quan/Tổ chức"], row["Chuyên ngành đào tạo"], row["Địa chỉ"]
+        ].some(val => String(val || "").toLowerCase().includes(keyword));
+
+        return mField && mEdu && mNeed && mKey;
+      });
+
+      renderDashboard(currentFilteredData);
+    }
+
+    function resetAllFilters() {
+      document.getElementById("filterWorkField").value = "";
+      document.getElementById("filterEducation").value = "";
+      document.getElementById("filterNeed").value = "";
+      document.getElementById("filterKeyword").value = "";
+      applyFilters();
+    }
+
+    function countOptionOccurrences(data, q, optionLabel) {
+      let count = 0;
+      data.forEach(row => {
+        const val = String(row[q.id] || "");
+        if (!val) return;
+        if (q.type === "single") {
+          if (val === optionLabel) count++;
+        } else {
+          const parts = val.split(";").map(s => s.trim());
+          const matched = parts.some(p => p === optionLabel || p.startsWith(optionLabel + ":"));
+          if (matched) count++;
+        }
+      });
+      return count;
+    }
+
+    function renderDashboard(data) {
+      const total = data.length;
+      document.getElementById("kpiTotal").innerText = total;
+
+      const hasNeedCount = data.filter(d => d["Q3"] === "Có nhu cầu ngay" || d["Q3"] === "Có nhu cầu trong tương lai").length;
+      const needPct = total ? Math.round((hasNeedCount / total) * 100) : 0;
+      document.getElementById("kpiHasNeed").innerText = `${hasNeedCount} (${needPct}%)`;
+
+      const willEnrollCount = data.filter(d => d["Q5"] === "Sẽ đăng ký học").length;
+      const enrollPct = total ? Math.round((willEnrollCount / total) * 100) : 0;
+      document.getElementById("kpiWillEnroll").innerText = `${willEnrollCount} (${enrollPct}%)`;
+
+      const orgSet = new Set(data.map(d => (d["Cơ quan/Tổ chức"] || "").trim()).filter(Boolean));
+      document.getElementById("kpiOrgs").innerText = orgSet.size;
+
+      renderSummaryStatsTable(data);
+      renderCharts(data);
+      renderTableRows(data);
+    }
+
+    function renderSummaryStatsTable(data) {
+      const tbody = document.getElementById("summaryStatsBody");
+      const total = data.length;
+      if (total === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--slate-400);">Chưa có dữ liệu phù hợp với bộ lọc.</td></tr>`;
+        return;
+      }
+
+      let html = "";
+      SURVEY_QUESTIONS.forEach(q => {
+        html += `
+          <tr style="background:#f8f9fc;">
+            <td><strong style="color:var(--primary-blue);">${q.code}</strong></td>
+            <td colspan="3"><strong>${escapeHtml(q.text)}</strong></td>
+          </tr>
+        `;
+        q.options.forEach(opt => {
+          const cnt = countOptionOccurrences(data, q, opt.value);
+          const pct = ((cnt / total) * 100).toFixed(1);
+          html += `
+            <tr>
+              <td></td>
+              <td style="padding-left:20px;color:var(--slate-700);">&bull; ${escapeHtml(opt.label)}</td>
+              <td style="text-align:center;font-weight:700;color:var(--primary-blue);">${cnt}</td>
+              <td style="text-align:center;font-weight:700;color:var(--slate-700);">${pct}%</td>
+            </tr>
+          `;
+        });
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function renderCharts(data) {
+      // 1. Nhu cầu học (Câu 3)
+      const q3 = SURVEY_QUESTIONS.find(q => q.id === "Q3");
+      const q3Counts = q3.options.map(o => countOptionOccurrences(data, q3, o.value));
+
+      if (chartNeedInstance) chartNeedInstance.destroy();
+      chartNeedInstance = new Chart(document.getElementById("chartNeed").getContext("2d"), {
+        type: "doughnut",
+        data: {
+          labels: q3.options.map(o => o.label),
+          datasets: [{
+            data: q3Counts,
+            backgroundColor: ["#10b981", "#2c2b7c", "#94a3b8"]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+
+      // 2. Quan tâm (Câu 5) & Chọn APAG (Câu 6)
+      const q5 = SURVEY_QUESTIONS.find(q => q.id === "Q5");
+      const q6 = SURVEY_QUESTIONS.find(q => q.id === "Q6");
+      const q5Labels = ["Sẽ ĐK học (C5)", "Giới thiệu (C5)", "Không QT (C5)", "Chọn APAG (C6)", "Tìm hiểu thêm (C6)", "Không chọn (C6)"];
+      const q5Values = [
+        countOptionOccurrences(data, q5, q5.options[0].value),
+        countOptionOccurrences(data, q5, q5.options[1].value),
+        countOptionOccurrences(data, q5, q5.options[2].value),
+        countOptionOccurrences(data, q6, q6.options[0].value),
+        countOptionOccurrences(data, q6, q6.options[1].value),
+        countOptionOccurrences(data, q6, q6.options[2].value)
+      ];
+
+      if (chartInterestInstance) chartInterestInstance.destroy();
+      chartInterestInstance = new Chart(document.getElementById("chartInterest").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: q5Labels,
+          datasets: [{
+            label: "Số phiếu",
+            data: q5Values,
+            backgroundColor: ["#ed1c29", "#3b82f6", "#94a3b8", "#10b981", "#f59e0b", "#64748b"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      // 3. Lý do học (Câu 4)
+      const q4 = SURVEY_QUESTIONS.find(q => q.id === "Q4");
+      const q4Counts = q4.options.map(o => countOptionOccurrences(data, q4, o.value));
+
+      if (chartReasonsInstance) chartReasonsInstance.destroy();
+      chartReasonsInstance = new Chart(document.getElementById("chartReasons").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: q4.options.map(o => o.label),
+          datasets: [{
+            label: "Số lượt chọn",
+            data: q4Counts,
+            backgroundColor: "#2c2b7c",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      // 4. Vị trí việc làm cần ThS QTVP (Câu 7)
+      const q7 = SURVEY_QUESTIONS.find(q => q.id === "Q7");
+      const q7Counts = q7.options.map(o => countOptionOccurrences(data, q7, o.value));
+
+      if (chartJobPositionsInstance) chartJobPositionsInstance.destroy();
+      chartJobPositionsInstance = new Chart(document.getElementById("chartJobPositions").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: q7.options.map(o => o.label),
+          datasets: [{
+            label: "Số lượt chọn",
+            data: q7Counts,
+            backgroundColor: "#ed1c29",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+    function formatDateTime(val) {
+      if (!val) return "-";
+      if (typeof val === "string" && val.includes("/") && !val.includes("T")) return val;
+      try {
+        const d = new Date(val);
+        if (isNaN(d.getTime())) return String(val);
+        const p = n => String(n).padStart(2, "0");
+        return `${p(d.getHours())}:${p(d.getMinutes())} - ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+      } catch (_) {
+        return String(val);
+      }
+    }
+
+    function renderTableRows(data) {
+      const tbody = document.getElementById("adminTableBody");
+      document.getElementById("tableRecordCount").innerText = data.length;
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:25px;color:var(--slate-500);">Chưa có phiếu khảo sát nào phù hợp.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.map((row, idx) => `
+        <tr>
+          <td style="text-align:center;font-weight:700;color:var(--slate-500);">${idx + 1}</td>
+          <td style="white-space:nowrap;">${escapeHtml(row["Thời gian hiển thị"] || formatDateTime(row["Thời gian"]))}</td>
+          <td><span style="font-family:monospace;font-size:0.75rem;font-weight:700;color:var(--primary-blue);">${escapeHtml(row["Mã phiếu"] || "-")}</span></td>
+          <td><strong style="color:var(--slate-900);">${escapeHtml(row["Họ và tên"] || "-")}</strong></td>
+          <td>${escapeHtml(row["Năm sinh"] || "-")}</td>
+          <td>${escapeHtml(row["Trình độ chuyên môn"] || "-")}</td>
+          <td>${escapeHtml(row["Lĩnh vực công tác"] || "-")}</td>
+          <td>${escapeHtml(row["Cơ quan/Tổ chức"] || "-")}</td>
+          <td><span class="badge-pill">${escapeHtml(row["Q3"] || "-")}</span></td>
+          <td><strong style="color:var(--primary-blue);">${escapeHtml(row["Q6"] || "-")}</strong></td>
+          <td style="text-align:center;">
+            <button type="button" class="btn-action" style="padding:5px 10px;font-size:0.75rem;" onclick="viewDetailRow(${idx})">
+              <i data-lucide="eye" style="width:13px;height:13px;"></i>
+              <span>Xem</span>
+            </button>
+          </td>
+        </tr>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    function viewDetailRow(index) {
+      const row = currentFilteredData[index] || adminRawData[index];
+      if (!row) return;
+
+      let html = `
+        <div class="review-grid" style="margin-top:0;">
+          <div class="review-field"><span class="review-label">Mã phiếu</span><span class="review-value">${escapeHtml(row["Mã phiếu"] || "-")}</span></div>
+          <div class="review-field"><span class="review-label">Thời gian</span><span class="review-value">${escapeHtml(row["Thời gian hiển thị"] || formatDateTime(row["Thời gian"]))}</span></div>
+          <div class="review-field"><span class="review-label">1. Họ và tên</span><span class="review-value">${escapeHtml(row["Họ và tên"] || "-")}</span></div>
+          <div class="review-field"><span class="review-label">2. Năm sinh</span><span class="review-value">${escapeHtml(row["Năm sinh"] || "-")}</span></div>
+          <div class="review-field"><span class="review-label">3. Địa chỉ</span><span class="review-value">${escapeHtml(row["Địa chỉ"] || "-")}</span></div>
+          <div class="review-field"><span class="review-label">4. Trình độ chuyên môn</span><span class="review-value">${escapeHtml(row["Trình độ chuyên môn"] || "-")}</span></div>
+          <div class="review-field"><span class="review-label">5. Chuyên ngành đào tạo</span><span class="review-value">${escapeHtml(row["Chuyên ngành đào tạo"] || "-")}</span></div>
+          <div class="review-field"><span class="review-label">6. Lĩnh vực công tác</span><span class="review-value">${escapeHtml(row["Lĩnh vực công tác"] || "-")}</span></div>
+          <div class="review-field"><span class="review-label">7. Chức vụ công tác</span><span class="review-value">${escapeHtml(row["Chức vụ công tác"] || "-")}</span></div>
+          <div class="review-field"><span class="review-label">8. Cơ quan / Tổ chức</span><span class="review-value">${escapeHtml(row["Cơ quan/Tổ chức"] || "-")}</span></div>
+        </div>
+        <h4 style="font-size:0.95rem;font-weight:800;color:var(--primary-blue);margin-bottom:10px;">Kết quả trả lời 7 câu hỏi</h4>
+        <div class="review-groups">
+          ${SURVEY_QUESTIONS.map(q => `
+            <div class="review-group-row">
+              <span class="review-q-label">${escapeHtml(q.code)}: ${escapeHtml(q.text)}</span>
+              <span class="review-q-ans">✓ ${escapeHtml(row[q.id] || "-")}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      document.getElementById("detailModalContent").innerHTML = html;
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.remove("open");
+    }
+
+    function exportToExcel() {
+      const source = currentFilteredData.length > 0 ? currentFilteredData : adminRawData;
+      if (!source || source.length === 0) {
+        showToast("Hiện không có dữ liệu để xuất file Excel.", "warning");
+        return;
+      }
+
+      const rows = source.map((r, i) => ({
+        "STT": i + 1,
+        "Thời gian": r["Thời gian hiển thị"] || formatDateTime(r["Thời gian"]),
+        "Mã phiếu": r["Mã phiếu"] || "",
+        "Họ và tên": r["Họ và tên"] || "",
+        "Năm sinh": r["Năm sinh"] || "",
+        "Địa chỉ": r["Địa chỉ"] || "",
+        "Trình độ chuyên môn": r["Trình độ chuyên môn"] || "",
+        "Chuyên ngành đào tạo": r["Chuyên ngành đào tạo"] || "",
+        "Lĩnh vực công tác": r["Lĩnh vực công tác"] || "",
+        "Chức vụ công tác": r["Chức vụ công tác"] || "",
+        "Cơ quan/Tổ chức": r["Cơ quan/Tổ chức"] || "",
+        "Câu 1 (Liên quan QTVP)": r["Q1"] || "",
+        "Câu 2 (Sự cần thiết kiến thức)": r["Q2"] || "",
+        "Câu 3 (Nhu cầu học ThS QTVP)": r["Q3"] || "",
+        "Câu 4 (Lý do chọn học)": r["Q4"] || "",
+        "Câu 5 (Mức độ quan tâm)": r["Q5"] || "",
+        "Câu 6 (Chọn APAG để học)": r["Q6"] || "",
+        "Câu 7 (Vị trí việc làm cần ThS QTVP)": r["Q7"] || ""
+      }));
+
+      try {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "KhaoSat_ThacSi_QTVP");
+        const dateTag = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `Khao_Sat_Thac_Si_QTVP_${dateTag}.xlsx`);
+        showToast("Đã xuất file Excel thành công!", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Có lỗi khi xuất file Excel.", "error");
+      }
+    }
+
+    function getSurveyPublicUrl() {
+      if (window.location.protocol === "file:") {
+        return "https://your-vercel-domain.vercel.app/";
+      }
+      return new URL("index.html", window.location.href).href;
+    }
+
+    function openQrModal() {
+      const url = getSurveyPublicUrl();
+      document.getElementById("surveyUrlText").innerText = url;
+      document.getElementById("qrImageDisplay").src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}&color=2c-2b-7c`;
+      document.getElementById("qrModal").classList.add("open");
+      lucide.createIcons();
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").classList.remove("open");
+    }
+
+    function copySurveyLink() {
+      const url = getSurveyPublicUrl();
+      navigator.clipboard.writeText(url).then(() => {
+        document.getElementById("copyBtnText").innerText = "Đã chép!";
+        setTimeout(() => { document.getElementById("copyBtnText").innerText = "Sao chép"; }, 1800);
+      });
+    }
+
+    async function downloadQrImage() {
+      const url = getSurveyPublicUrl();
+      const imgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(url)}&color=2c-2b-7c`;
+      try {
+        const res = await fetch(imgUrl);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.download = "QR_Khao_Sat_Thac_Si_QTVP.png";
+        link.href = blobUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(blobUrl);
+      } catch (_) {
+        window.open(imgUrl, "_blank");
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById("scriptUrlInput").value = getEffectiveAppsScriptUrl();
+      document.getElementById("settingsModal").classList.add("open");
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+
+    function saveScriptUrl() {
+      const val = document.getElementById("scriptUrlInput").value.trim();
+      if (val && !val.startsWith("https://")) {
+        showToast("URL Apps Script phải bắt đầu bằng https://", "warning");
+        return;
+      }
+      if (val) localStorage.setItem(APP_CONFIG.STORAGE_KEY_SCRIPT_URL, val);
+      else localStorage.removeItem(APP_CONFIG.STORAGE_KEY_SCRIPT_URL);
+      closeSettingsModal();
+      showToast("Đã cập nhật cấu hình kết nối Google Sheets.", "success");
+      fetchAdminData(true);
+    }
+
+    function clearScriptUrl() {
+      localStorage.removeItem(APP_CONFIG.STORAGE_KEY_SCRIPT_URL);
+      document.getElementById("scriptUrlInput").value = "";
+      closeSettingsModal();
+      showToast("Đã chuyển về chế độ lưu cục bộ.", "info");
+      fetchAdminData(true);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>'"]/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+      }[c]));
+    }
+
+    function showToast(message, type = "info") {
+      let container = document.getElementById("toastContainer");
+      if (!container) {
+        container = document.createElement("div");
+        container.id = "toastContainer";
+        container.className = "toast-container";
+        document.body.appendChild(container);
+      }
+
+      const icons = {
+        success: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`,
+        warning: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`,
+        error: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ed1c29" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`,
+        info: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`
+      };
+
+      const toast = document.createElement("div");
+      toast.className = `toast-item toast-${type}`;
+      toast.innerHTML = `<div class="toast-icon">${icons[type] || icons.info}</div><div style="flex:1;line-height:1.4;">${escapeHtml(message)}</div>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.classList.add("show"), 10);
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 350);
+      }, 3600);
+    }
+  </script>
+</body>
+</html>
